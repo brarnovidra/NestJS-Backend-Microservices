@@ -1,0 +1,81 @@
+version: '3.8'
+services:
+  rabbitmqs:
+    image: rabbitmq
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+  postgres-user:
+    image: postgres
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+    ports:
+      - '5433:5432'
+    volumes:
+      - user_pgdata:/var/lib/postgresql/data
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - '3001:3001'
+    environment:
+      - PORT=3001
+      - USER_SERVICE_URL=http://user-service:3002
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmqs:5672
+      - JWT_PRIVATE_KEY_PATH=/app/keys/private.pem
+    volumes:
+      - ./shared-contracts/keys:/app/keys:ro
+    depends_on:
+      - user-service
+      - rabbitmqs
+
+  user-service:
+    build: ./user-service
+    ports:
+      - '3002:3002'
+    environment:
+      - PORT=3002
+      - DB_HOST=postgres-user
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASS=admin
+      - DB_NAME=user_db
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmqs:5672
+      - JWT_PUBLIC_KEY_PATH=/app/keys/public.pem
+    volumes:
+      - ./shared-contracts/keys:/app/keys:ro
+    depends_on:
+      - postgres-user
+      - rabbitmqs
+
+  email-service:
+    build: ./email-service
+    ports:
+      - '3003:3003'
+    environment:
+      - PORT=3003
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmqs:5672
+      - SMTP_HOST=localhost
+      - SMTP_PORT=465
+      - SMTP_USER=noreply@example.com
+      - SMTP_PASS=yourpassword
+      - JWT_PUBLIC_KEY_PATH=/app/keys/public.pem
+    volumes:
+      - ./shared-contracts/keys:/app/keys:ro
+    depends_on:
+      - rabbitmqs
+      - mailhog
+
+volumes:
+  user_pgdata:

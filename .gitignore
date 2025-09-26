@@ -1,0 +1,67 @@
+# Dependencies
+/node_modules
+**/node_modules
+
+# Build output
+/dist
+/build
+/tmp
+/out
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+
+# Docker
+docker-compose.override.yml
+.docker
+.dockerignore
+
+# Coverage and test
+coverage/
+.nyc_output
+jest-html-reporters-*
+
+# TypeORM / Database
+*.sqlite
+*.db
+*.db-journal
+
+# === Auth Service ===
+auth-service/dist/
+auth-service/node_modules/
+auth-service/.env
+
+# === Email Service ===
+email-service/dist/
+email-service/node_modules/
+email-service/.env
+
+# === Keys and secrets ===
+/shared-contracts/keys/private.pem
+/shared-contracts/keys/public.pem
+
+# === User Service ===
+user-service/dist/
+user-service/node_modules/
+user-service/.env
